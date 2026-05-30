@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Neptora Fund Estimator — Estimate tuition funding, grant amount, and repayment structure instantly.">
+<meta property="og:title" content="Neptora Fund Estimator">
+<meta property="og:description" content="Estimate tuition funding, grant amount, and repayment structure instantly.">
+<meta name="theme-color" content="#080E1F">
+<title>Neptora Fund Estimator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #080E1F;
+    --bg2: #0D1528;
+    --bg3: #111C35;
+    --card: rgba(13,21,44,0.85);
+    --border: rgba(99,120,210,0.18);
+    --border2: rgba(99,120,210,0.32);
+    --blue: #4F8EF7;
+    --indigo: #6A72F5;
+    --purple: #9B59F5;
+    --green: #22E096;
+    --orange: #FF8A3D;
+    --text1: #EEF2FF;
+    --text2: #8B97C8;
+    --text3: #4B5785;
+    --font: 'Sora', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text1);
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── BACKGROUND LAYERS ── */
+  .bg-mesh {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 80% 60% at 10% 5%,  rgba(79,142,247,0.10) 0%, transparent 55%),
+      radial-gradient(ellipse 60% 50% at 90% 85%,  rgba(155,89,245,0.09) 0%, transparent 55%),
+      radial-gradient(ellipse 50% 40% at 50% 50%,  rgba(106,114,245,0.04) 0%, transparent 60%);
+  }
+  .bg-grid {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(79,142,247,0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(79,142,247,0.035) 1px, transparent 1px);
+    background-size: 64px 64px;
+  }
+  #stars { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  .star {
+    position: absolute; width: 2px; height: 2px;
+    background: #fff; border-radius: 50%; opacity: 0;
+    animation: twinkle var(--dur) var(--delay) infinite;
+  }
+  @keyframes twinkle {
+    0%,100% { opacity: 0; }
+    50% { opacity: var(--op); }
+  }
+
+  /* ── LAYOUT ── */
+  .page { position: relative; z-index: 1; }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    display: flex; align-items: center; padding: 0 40px;
+    height: 64px;
+    background: rgba(8,14,31,0.75);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+  .logo-mark {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, #4F8EF7, #9B59F5);
+    border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 700; color: #fff; letter-spacing: -1px;
+    box-shadow: 0 0 18px rgba(79,142,247,0.4);
+    flex-shrink: 0;
+  }
+  .logo-name {
+    font-size: 16px; font-weight: 600; letter-spacing: -0.4px;
+    background: linear-gradient(90deg, #EEF2FF 40%, #9B59F5);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .nav-right { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+  .live-badge {
+    display: flex; align-items: center; gap: 7px;
+    background: rgba(34,224,150,0.08);
+    border: 1px solid rgba(34,224,150,0.2);
+    border-radius: 20px; padding: 5px 13px;
+    font-size: 12px; color: var(--green); font-weight: 500;
+  }
+  .live-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--green);
+    animation: pulse-dot 2s infinite;
+  }
+  @keyframes pulse-dot {
+    0%,100% { box-shadow: 0 0 0 0 rgba(34,224,150,0.5); }
+    50% { box-shadow: 0 0 0 5px rgba(34,224,150,0); }
+  }
+
+  /* ── HERO ── */
+  .hero {
+    text-align: center; padding: 80px 24px 60px;
+    max-width: 760px; margin: 0 auto;
+  }
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(79,142,247,0.08);
+    border: 1px solid rgba(79,142,247,0.22);
+    border-radius: 20px; padding: 6px 16px;
+    font-size: 12px; color: var(--blue); font-weight: 500; letter-spacing: 0.3px;
+    margin-bottom: 24px;
+  }
+  .hero h1 {
+    font-size: clamp(32px, 5vw, 52px);
+    font-weight: 700; letter-spacing: -1.5px; line-height: 1.1;
+    background: linear-gradient(135deg, #EEF2FF 0%, #B0BCFF 50%, #9B59F5 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    margin-bottom: 18px;
+  }
+  .hero p {
+    font-size: 17px; color: var(--text2); line-height: 1.7; font-weight: 400;
+    max-width: 520px; margin: 0 auto;
+  }
+
+  /* ── MAIN CONTENT ── */
+  .main {
+    max-width: 1200px; margin: 0 auto;
+    padding: 0 24px 80px;
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    .two-col { grid-template-columns: 1fr; }
+    nav { padding: 0 20px; }
+    .hero { padding: 50px 20px 40px; }
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: rgba(13,21,44,0.8);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 30px;
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    position: relative; overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute; top: 0; left: 10%; right: 10%; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(120,140,255,0.55), transparent);
+  }
+  .card-header {
+    display: flex; align-items: center; gap: 13px; margin-bottom: 26px;
+  }
+  .card-icon {
+    width: 38px; height: 38px; border-radius: 11px;
+    display: flex; align-items: center; justify-content: center; font-size: 17px;
+    flex-shrink: 0;
+  }
+  .ci-blue { background: rgba(79,142,247,0.15); }
+  .ci-purple { background: rgba(155,89,245,0.15); }
+  .card-title { font-size: 15px; font-weight: 600; letter-spacing: -0.3px; color: var(--text1); }
+  .card-sub { font-size: 12px; color: var(--text3); margin-top: 3px; }
+
+  /* ── INPUTS ── */
+  .field { margin-bottom: 18px; }
+  .field-label {
+    font-size: 11px; font-weight: 600; color: var(--text2);
+    text-transform: uppercase; letter-spacing: 0.8px;
+    margin-bottom: 8px; display: flex; align-items: center; gap: 7px;
+  }
+  .badge-fixed {
+    font-size: 10px; padding: 2px 8px; border-radius: 5px;
+    background: rgba(155,89,245,0.12); color: rgba(155,89,245,0.75);
+    letter-spacing: 0; text-transform: none; font-weight: 500;
+  }
+  .input-wrap {
+    display: flex; align-items: center;
+    background: rgba(5,10,25,0.65);
+    border: 1px solid var(--border2);
+    border-radius: 12px; padding: 0 16px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .input-wrap:focus-within {
+    border-color: rgba(79,142,247,0.55);
+    box-shadow: 0 0 0 3px rgba(79,142,247,0.09), inset 0 1px 0 rgba(255,255,255,0.04);
+  }
+  .input-wrap.is-disabled {
+    background: rgba(5,10,25,0.3);
+    border-color: rgba(99,120,210,0.08);
+  }
+  .curr { font-family: var(--mono); font-size: 14px; color: var(--text3); margin-right: 4px; flex-shrink: 0; }
+  .field input[type=number] {
+    width: 100%; background: none; border: none; outline: none;
+    font-family: var(--mono); font-size: 15px; font-weight: 500;
+    color: var(--text1); padding: 13px 0;
+    -moz-appearance: textfield;
+  }
+  .field input[type=number]::-webkit-inner-spin-button,
+  .field input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; }
+  .field input:disabled { color: var(--text2); cursor: not-allowed; }
+  .field-hint { font-size: 11px; color: var(--text3); margin-top: 5px; padding-left: 2px; }
+
+  .sep { height: 1px; background: var(--border); margin: 22px 0; }
+
+  /* ── GENERATE BTN ── */
+  .btn-gen {
+    width: 100%; padding: 14px 20px; margin-top: 22px;
+    border: none; border-radius: 13px; cursor: pointer;
+    background: linear-gradient(135deg, #4F8EF7 0%, #6A72F5 55%, #9B59F5 100%);
+    color: #fff; font-family: var(--font); font-size: 14px; font-weight: 600;
+    letter-spacing: -0.2px;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+    box-shadow: 0 4px 24px rgba(79,142,247,0.3);
+    position: relative; overflow: hidden;
+  }
+  .btn-gen::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.13), transparent);
+    pointer-events: none;
+  }
+  .btn-gen:hover { opacity: 0.92; transform: translateY(-1px); box-shadow: 0 6px 30px rgba(79,142,247,0.4); }
+  .btn-gen:active { transform: scale(0.98); }
+
+  /* ── PROGRESS ── */
+  .prog-section { margin-bottom: 26px; display: flex; flex-direction: column; gap: 11px; }
+  .prog-row-label {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11.5px; color: var(--text2); margin-bottom: 5px;
+  }
+  .prog-pct { font-family: var(--mono); font-size: 11px; color: var(--text3); }
+  .prog-track {
+    height: 5px; background: rgba(99,120,210,0.10);
+    border-radius: 100px; overflow: hidden;
+  }
+  .prog-fill {
+    height: 100%; border-radius: 100px;
+    transition: width 0.7s cubic-bezier(0.34,1.4,0.64,1);
+  }
+  .pf-exp   { background: linear-gradient(90deg, #FF8A3D, #F55555); }
+  .pf-hand  { background: linear-gradient(90deg, #4F8EF7, #6A72F5); }
+  .pf-grant { background: linear-gradient(90deg, #22E096, #4AF5B5); }
+
+  /* ── METRIC CARDS ── */
+  .metrics { display: flex; flex-direction: column; gap: 13px; margin-bottom: 22px; }
+  .mc {
+    border-radius: 14px; padding: 16px 18px;
+    display: flex; align-items: center; gap: 14px;
+    transition: transform 0.2s;
+    position: relative; overflow: hidden;
+  }
+  .mc:hover { transform: translateY(-1px); }
+  .mc::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.03), transparent 50%);
+    pointer-events: none;
+  }
+  .mc-blue   { background: rgba(79,142,247,0.07);  border: 1px solid rgba(79,142,247,0.18); }
+  .mc-orange { background: rgba(255,138,61,0.07);  border: 1px solid rgba(255,138,61,0.18); }
+  .mc-green  { background: rgba(34,224,150,0.07);  border: 1px solid rgba(34,224,150,0.18); }
+  .mc-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px; flex-shrink: 0;
+  }
+  .mci-blue   { background: rgba(79,142,247,0.15); }
+  .mci-orange { background: rgba(255,138,61,0.15); }
+  .mci-green  { background: rgba(34,224,150,0.15); }
+  .mc-info { flex: 1; min-width: 0; }
+  .mc-label {
+    font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.7px; margin-bottom: 4px;
+  }
+  .mcl-blue   { color: rgba(79,142,247,0.65); }
+  .mcl-orange { color: rgba(255,138,61,0.65); }
+  .mcl-green  { color: rgba(34,224,150,0.65); }
+  .mc-val {
+    font-family: var(--mono); font-size: 23px; font-weight: 500; letter-spacing: -0.5px;
+  }
+  .mcv-blue   { color: #78B8FF; }
+  .mcv-orange { color: #FFB87A; }
+  .mcv-green  { color: #3AF5A8; }
+  .mc-sub { font-size: 11px; color: var(--text3); margin-top: 3px; }
+
+  /* ── BREAKDOWN ── */
+  .breakdown {
+    background: rgba(5,10,25,0.5);
+    border: 1px solid var(--border);
+    border-radius: 14px; padding: 16px; margin-bottom: 18px;
+  }
+  .bd-title {
+    font-size: 10.5px; font-weight: 600; color: var(--text3);
+    text-transform: uppercase; letter-spacing: 0.7px; margin-bottom: 13px;
+  }
+  .brow {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 7px 0; border-bottom: 1px solid rgba(99,120,210,0.07);
+    font-size: 13px;
+  }
+  .brow:last-child { border-bottom: none; padding-bottom: 0; }
+  .brow-lbl { color: var(--text2); display: flex; align-items: center; gap: 8px; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .d-total   { background: #6A72F5; }
+  .d-loan    { background: #4F8EF7; }
+  .d-tuition { background: #9B59F5; }
+  .d-admin   { background: #FF8A3D; }
+  .d-service { background: #FFBE5A; }
+  .brow-val { font-family: var(--mono); font-size: 13px; font-weight: 500; color: var(--text1); }
+
+  /* ── COPY BTN ── */
+  .btn-copy {
+    width: 100%; padding: 12px;
+    border-radius: 12px; border: 1px solid var(--border2);
+    background: rgba(79,142,247,0.06);
+    color: var(--blue); font-family: var(--font); font-size: 13px; font-weight: 500;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: all 0.2s;
+  }
+  .btn-copy:hover { background: rgba(79,142,247,0.13); border-color: rgba(79,142,247,0.4); }
+  .btn-copy.copied { background: rgba(34,224,150,0.09); border-color: rgba(34,224,150,0.3); color: var(--green); }
+
+  /* ── TERMS ── */
+  .terms {
+    margin-top: 14px;
+    background: rgba(155,89,245,0.05);
+    border: 1px solid rgba(155,89,245,0.14);
+    border-radius: 11px; padding: 11px 14px;
+    font-size: 11.5px; color: var(--text2); line-height: 1.65;
+    display: flex; gap: 9px; align-items: flex-start;
+  }
+  .terms-icon { font-size: 14px; color: var(--purple); flex-shrink: 0; margin-top: 1px; }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center; padding: 32px 24px;
+    border-top: 1px solid var(--border);
+    font-size: 12px; color: var(--text3);
+  }
+  footer span { color: var(--text2); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .hero        { animation: fadeUp 0.6s ease both; }
+  .card:nth-child(1) { animation: fadeUp 0.6s 0.1s ease both; }
+  .card:nth-child(2) { animation: fadeUp 0.6s 0.2s ease both; }
+
+  @keyframes countAnim {
+    from { opacity: 0.25; transform: translateY(5px); }
+    to   { opacity: 1;    transform: translateY(0); }
+  }
+  .anim { animation: countAnim 0.32s ease both; }
+</style>
+</head>
+<body>
+
+<div id="stars"></div>
+<div class="bg-mesh"></div>
+<div class="bg-grid"></div>
+
+<div class="page">
+
+  <!-- NAV -->
+  <nav>
+    <a class="nav-logo" href="#">
+      <div class="logo-mark">N</div>
+      <span class="logo-name">Neptora</span>
+    </a>
+    <div class="nav-right">
+      <div class="live-badge">
+        <span class="live-dot"></span>
+        Live Updates
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-eyebrow">
+      ✦ Fund Estimator
+    </div>
+    <h1>Neptora Fund Estimator</h1>
+    <p>Estimate tuition funding, grant amount, and repayment structure instantly — no sign-up required.</p>
+  </section>
+
+  <!-- ESTIMATOR -->
+  <main class="main">
+    <div class="two-col">
+
+      <!-- LEFT: INPUTS -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon ci-blue">⚙</div>
+          <div>
+            <div class="card-title">Funding Parameters</div>
+            <div class="card-sub">Adjust values to model your estimate</div>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-label">Total Amount</div>
+          <div class="input-wrap">
+            <span class="curr">$</span>
+            <input type="number" id="totalAmount" value="46300" min="0" step="100" autocomplete="off">
+          </div>
+          <div class="field-hint">Gross funding envelope before deductions</div>
+        </div>
+
+        <div class="field">
+          <div class="field-label">Loan Amount</div>
+          <div class="input-wrap">
+            <span class="curr">$</span>
+            <input type="number" id="loanAmount" value="22500" min="0" step="100" autocomplete="off">
+          </div>
+          <div class="field-hint">Payback calculated at 65% of this amount</div>
+        </div>
+
+        <div class="field">
+          <div class="field-label">Tuition Fees <span class="badge-fixed">Fixed</span></div>
+          <div class="input-wrap is-disabled">
+            <span class="curr">$</span>
+            <input type="number" id="tuitionFees" value="14800" disabled>
+          </div>
+          <div class="field-hint">Set by institution — not adjustable</div>
+        </div>
+
+        <div class="sep"></div>
+
+        <div class="field">
+          <div class="field-label">College Admin Fee</div>
+          <div class="input-wrap">
+            <span class="curr">$</span>
+            <input type="number" id="adminFee" value="5000" min="0" step="100" autocomplete="off">
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-label">Service Charge</div>
+          <div class="input-wrap">
+            <span class="curr">$</span>
+            <input type="number" id="serviceCharge" value="3000" min="0" step="100" autocomplete="off">
+          </div>
+        </div>
+
+        <button class="btn-gen" onclick="generateEstimate()">
+          <span>✦</span> Generate Estimate
+        </button>
+      </div>
+
+      <!-- RIGHT: OUTPUT -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon ci-purple">◈</div>
+          <div>
+            <div class="card-title">Funding Breakdown</div>
+            <div class="card-sub">Real-time projection</div>
+          </div>
+        </div>
+
+        <!-- PROGRESS BARS -->
+        <div class="prog-section">
+          <div>
+            <div class="prog-row-label"><span>Expenses</span><span class="prog-pct" id="pPctExp">—</span></div>
+            <div class="prog-track"><div class="prog-fill pf-exp" id="pBarExp" style="width:0%"></div></div>
+          </div>
+          <div>
+            <div class="prog-row-label"><span>Money In Hand</span><span class="prog-pct" id="pPctHand">—</span></div>
+            <div class="prog-track"><div class="prog-fill pf-hand" id="pBarHand" style="width:0%"></div></div>
+          </div>
+          <div>
+            <div class="prog-row-label"><span>Grant</span><span class="prog-pct" id="pPctGrant">—</span></div>
+            <div class="prog-track"><div class="prog-fill pf-grant" id="pBarGrant" style="width:0%"></div></div>
+          </div>
+        </div>
+
+        <div class="sep"></div>
+
+        <!-- METRICS -->
+        <div class="metrics">
+          <div class="mc mc-blue">
+            <div class="mc-icon mci-blue">💎</div>
+            <div class="mc-info">
+              <div class="mc-label mcl-blue">Final Money In Hand</div>
+              <div class="mc-val mcv-blue" id="outHand">$—</div>
+              <div class="mc-sub">After all deductions</div>
+            </div>
+          </div>
+          <div class="mc mc-orange">
+            <div class="mc-icon mci-orange">↩</div>
+            <div class="mc-info">
+              <div class="mc-label mcl-orange">Loan To Pay Back</div>
+              <div class="mc-val mcv-orange" id="outPayback">$—</div>
+              <div class="mc-sub">65% of original loan</div>
+            </div>
+          </div>
+          <div class="mc mc-green">
+            <div class="mc-icon mci-green">✦</div>
+            <div class="mc-info">
+              <div class="mc-label mcl-green">Grant Amount</div>
+              <div class="mc-val mcv-green" id="outGrant">$—</div>
+              <div class="mc-sub">Money in hand minus payback</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BREAKDOWN TABLE -->
+        <div class="breakdown">
+          <div class="bd-title">Full Breakdown</div>
+          <div class="brow">
+            <span class="brow-lbl"><span class="dot d-total"></span>Total Amount</span>
+            <span class="brow-val" id="bTotal">—</span>
+          </div>
+          <div class="brow">
+            <span class="brow-lbl"><span class="dot d-loan"></span>Loan Amount</span>
+            <span class="brow-val" id="bLoan">—</span>
+          </div>
+          <div class="brow">
+            <span class="brow-lbl"><span class="dot d-tuition"></span>Tuition Fees</span>
+            <span class="brow-val" id="bTuition">—</span>
+          </div>
+          <div class="brow">
+            <span class="brow-lbl"><span class="dot d-admin"></span>College Admin Fee</span>
+            <span class="brow-val" id="bAdmin">—</span>
+          </div>
+          <div class="brow">
+            <span class="brow-lbl"><span class="dot d-service"></span>Service Charge</span>
+            <span class="brow-val" id="bService">—</span>
+          </div>
+        </div>
+
+        <!-- COPY -->
+        <button class="btn-copy" id="copyBtn" onclick="copyResult()">
+          ⎘&nbsp; Copy Result
+        </button>
+
+        <!-- TERMS -->
+        <div class="terms">
+          <span class="terms-icon">◈</span>
+          <span>10 year open term · 1st year 0% · 1.99% interest after that. All estimates are indicative and subject to final approval.</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <span>Neptora Fund Estimator</span> · Estimates are for informational purposes only.
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  /* ── Stars ── */
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 90; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    s.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*100}%;` +
+      `--dur:${(2+Math.random()*4).toFixed(1)}s;` +
+      `--delay:${(Math.random()*6).toFixed(1)}s;` +
+      `--op:${(0.12+Math.random()*0.38).toFixed(2)}`;
+    starsEl.appendChild(s);
+  }
+
+  /* ── Helpers ── */
+  function toK(n) {
+    if (n === 0) return '$0';
+    const abs = Math.abs(n);
+    const sign = n < 0 ? '-' : '';
+    if (abs >= 1000) return sign + '$' + (abs / 1000).toFixed(1) + 'k';
+    return sign + '$' + Math.round(abs);
+  }
+  function fmt(n) {
+    const sign = n < 0 ? '-' : '';
+    return sign + '$' + Math.abs(Math.round(n)).toLocaleString();
+  }
+  function flash(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.remove('anim');
+    void el.offsetWidth;
+    el.classList.add('anim');
+  }
+
+  /* ── Calc ── */
+  function calc() {
+    const total   = parseFloat(document.getElementById('totalAmount').value)  || 0;
+    const loan    = parseFloat(document.getElementById('loanAmount').value)   || 0;
+    const tuition = 14800;
+    const admin   = parseFloat(document.getElementById('adminFee').value)     || 0;
+    const service = parseFloat(document.getElementById('serviceCharge').value)|| 0;
+    const payback = Math.round(loan * 0.65);
+    const inHand  = total - tuition - admin - service;
+    const grant   = inHand - payback;
+    return { total, loan, tuition, admin, service, payback, inHand, grant };
+  }
+
+  /* ── Update UI ── */
+  function update() {
+    const d = calc();
+    const ids = ['outHand','outPayback','outGrant','bTotal','bLoan','bTuition','bAdmin','bService'];
+    ids.forEach(flash);
+
+    document.getElementById('outHand').textContent    = fmt(d.inHand);
+    document.getElementById('outPayback').textContent = fmt(d.payback);
+    document.getElementById('outGrant').textContent   = fmt(d.grant);
+    document.getElementById('bTotal').textContent     = fmt(d.total);
+    document.getElementById('bLoan').textContent      = fmt(d.loan);
+    document.getElementById('bTuition').textContent   = fmt(d.tuition);
+    document.getElementById('bAdmin').textContent     = fmt(d.admin);
+    document.getElementById('bService').textContent   = fmt(d.service);
+
+    if (d.total > 0) {
+      const expenses = d.tuition + d.admin + d.service;
+      const pExp   = Math.min(100, Math.round(expenses / d.total * 100));
+      const pHand  = Math.min(100, Math.max(0, Math.round(d.inHand / d.total * 100)));
+      const pGrant = Math.min(100, Math.max(0, Math.round(d.grant  / d.total * 100)));
+      document.getElementById('pBarExp').style.width   = pExp + '%';
+      document.getElementById('pBarHand').style.width  = pHand + '%';
+      document.getElementById('pBarGrant').style.width = pGrant + '%';
+      document.getElementById('pPctExp').textContent   = pExp + '%';
+      document.getElementById('pPctHand').textContent  = pHand + '%';
+      document.getElementById('pPctGrant').textContent = pGrant + '%';
+    }
+  }
+
+  /* ── Generate (button handler) ── */
+  window.generateEstimate = function () {
+    const btn = document.querySelector('.btn-gen');
+    btn.style.transform = 'scale(0.97)';
+    setTimeout(() => { btn.style.transform = ''; }, 140);
+    update();
+  };
+
+  /* ── Copy ── */
+  window.copyResult = function () {
+    const d = calc();
+    const text =
+      `Estimated breakdown:\n\n` +
+      `• ${toK(d.total)} (Total Amount)\n` +
+      `• ${toK(d.loan)}, Loan (Can be reduced to ${toK(d.payback)})\n` +
+      `• Tuition fees: ${toK(d.tuition)}\n` +
+      `• College admin fee: ${toK(d.admin)}\n` +
+      `• Service charge: ${toK(d.service)}\n\n` +
+      `Final money in hand: ${toK(d.inHand)}\n` +
+      `Loan to pay back: ${toK(d.payback)}\n` +
+      `Grant amount: ${toK(d.grant)}\n\n` +
+      `10 year open term 1st year 0% 1.99% after that.`;
+
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.getElementById('copyBtn');
+      btn.classList.add('copied');
+      btn.innerHTML = '✓&nbsp; Copied to clipboard!';
+      setTimeout(() => {
+        btn.classList.remove('copied');
+        btn.innerHTML = '⎘&nbsp; Copy Result';
+      }, 2600);
+    }).catch(() => {
+      alert('Copy failed — please copy manually.');
+    });
+  };
+
+  /* ── Live listeners ── */
+  ['totalAmount', 'loanAmount', 'adminFee', 'serviceCharge'].forEach(id => {
+    document.getElementById(id).addEventListener('input', update);
+  });
+
+  /* ── Init ── */
+  update();
+})();
+</script>
+</body>
+</html>
